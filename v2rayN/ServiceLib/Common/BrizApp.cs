@@ -14,9 +14,8 @@ public static class BrizApp
 
     public const string AppVersion = "1.0.0";
     public const string SubName = "Бриз";
-    // Бриз: адреса сервиса — только здесь. Домен и бот ещё не выбраны: «.invalid» никуда не ведёт.
-    // До первого выпуска вписать настоящие: Site (сайт) и Bot (бот в Telegram).
-    public const string Site = "https://briz.invalid";
+    // Бриз: адреса сервиса — только здесь
+    public const string Site = "https://brizvpn.ru";
     // у каждой системы свой latest.json и свой файл обновления
     public static string UpdateUrl => Site + (OperatingSystem.IsMacOS() ? "/download/macos/latest.json" : "/download/windows/latest.json");
 
@@ -25,8 +24,9 @@ public static class BrizApp
             ? (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "-macos-arm64.dmg" : "-macos-64.dmg")
             : "-windows-64.zip";
     public const string DownloadPage = Site + "/download/";
-    public const string CabinetUrl = Site + "/my/";
-    public const string Bot = "https://briz.invalid/bot";
+    // личного кабинета на сайте пока нет — ведём на главную (там тарифы и кнопки в бота)
+    public const string CabinetUrl = Site + "/";
+    public const string Bot = "https://t.me/BrizVPNrobot";
     public const string SupportUrl = Bot + "?start=support";
     public const string InviteUrl = Bot + "?start=invite";
     public const string Scheme = "briz";

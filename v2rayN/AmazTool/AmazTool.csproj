@@ -4,6 +4,16 @@
 		<OutputType>Exe</OutputType>
 	</PropertyGroup>
 
+	<!-- Бриз: сведения о файле (Свойства → Подробно) — у программы без них больше ложных срабатываний антивирусов.
+	     Версию вписывает briz-build.ps1 из BrizApp.AppVersion (-p:Version=…) -->
+	<PropertyGroup>
+		<Product>Бриз</Product>
+		<Company>Бриз</Company>
+		<Authors>Бриз; v2rayN — 2dust</Authors>
+		<Copyright>© $([System.DateTime]::UtcNow.Year) Бриз; основано на v2rayN © 2017 2dust, GPL-3.0</Copyright>
+		<AssemblyTitle>Бриз — установка обновлений</AssemblyTitle>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<EmbeddedResource Update="Resx\Resource.resx">
 			<Generator>ResXFileCodeGenerator</Generator>

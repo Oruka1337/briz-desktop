@@ -1,4 +1,4 @@
-# Briz for Windows: build Briz.exe + AmazTool.exe (updater) and pack D:\briz\win-release\Briz-windows-64.zip
+﻿# Briz for Windows: build Briz.exe + AmazTool.exe (updater) and pack D:\briz\win-release\Briz-windows-64.zip
 # Cores (xray, sing-box, geo files) come from the official v2rayN release unpacked in D:\firevpn\win-official
 $ErrorActionPreference = 'Continue'
 $env:DOTNET_ROOT = 'D:\firevpn\dotnet'
@@ -11,13 +11,16 @@ $stage = 'D:\briz\win-release\Briz'
 $zip = 'D:\briz\win-release\Briz-windows-64.zip'
 $cores = 'D:\firevpn\win-official\x\v2rayN-windows-64\bin'
 
+# версия программы — из BrizApp.AppVersion: она же попадает в сведения о файле Briz.exe
+$ver = ([regex]::Match((Get-Content -Raw "$src\ServiceLib\Common\BrizApp.cs"), 'AppVersion = "([0-9.]+)"')).Groups[1].Value
+
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force $stage | Out-Null
 
 Push-Location $src
-dotnet publish ./v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -o $stage *> 'D:\briz\win-build.log'
+dotnet publish ./v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true "-p:Version=$ver" -o $stage *> 'D:\briz\win-build.log'
 $code1 = $LASTEXITCODE
-dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true -o $stage *>> 'D:\briz\win-build.log'
+dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true "-p:Version=$ver" -o $stage *>> 'D:\briz\win-build.log'
 $code2 = $LASTEXITCODE
 Pop-Location
 "exit=$code1/$code2"
@@ -44,7 +47,6 @@ $archive.Dispose()
 # single-file installer Briz-<version>-setup.exe (Inno Setup in D:\firevpn\innosetup)
 $iscc = 'D:\firevpn\innosetup\ISCC.exe'
 $iss = 'D:\briz\briz-desktop\scripts\briz-setup.iss'
-$ver = ([regex]::Match((Get-Content -Raw "$src\ServiceLib\Common\BrizApp.cs"), 'AppVersion = "([0-9.]+)"')).Groups[1].Value
 if (Test-Path $iscc) {
     Get-ChildItem 'D:\briz\win-release' -Filter 'Briz-*-setup.exe' | Remove-Item -Force
     & $iscc /Q "/DAppVersion=$ver" "/DSourceDir=$stage" '/DOutputDir=D:\briz\win-release' $iss
