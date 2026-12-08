@@ -362,7 +362,7 @@ public partial class BrizHomeView : UserControl
                     Name = BrizCountries.StripFlags(t.Remarks),
                     Country = BrizCountries.CountryName(code),
                     CodeText = code?.ToUpperInvariant() ?? "",
-                    Flag = BrizFlags.Get(code),
+                    Flag = BrizFlags.Get(code, t.Remarks),
                     Ping = _pings.TryGetValue(t.IndexId, out var p) ? p : "",
                 };
             }).ToList();

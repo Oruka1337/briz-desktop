@@ -10,6 +10,37 @@ internal static class BrizFlags
 {
     private static readonly Dictionary<string, ImageSource?> _cache = [];
 
+    private static readonly Dictionary<string, ImageSource> _badges = [];
+
+    private static ImageSource Badge(string? remarks)
+    {
+        var name = BadgeName(remarks);
+        if (!_badges.TryGetValue(name, out var img))
+        {
+            var bmp = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/Resources/{name}.png", UriKind.Absolute));
+            bmp.Freeze();
+            _badges[name] = img = bmp;
+        }
+        return img;
+    }
+
+    /// <summary>
+    /// Значок сервера без страны: «Лучший» — молния, «Запасной» — спасательный круг, остальные — облачко Бриза
+    /// </summary>
+    private static string BadgeName(string? remarks)
+    {
+        var s = (remarks ?? "").ToLowerInvariant();
+        if (s.Contains("лучш") || s.Contains("best") || s.Contains("auto"))
+        {
+            return "briz_best";
+        }
+        if (s.Contains("запас") || s.Contains("резерв") || s.Contains("backup") || s.Contains("reserve"))
+        {
+            return "briz_backup";
+        }
+        return "briz_badge";
+    }
+
     public static string? CountryCode(string? remarks) => BrizCountries.CountryCode(remarks);
 
     public static string CountryName(string? code) => BrizCountries.CountryName(code);
@@ -19,11 +50,11 @@ internal static class BrizFlags
     /// <summary>
     /// Квадратная картинка флага (обрезается кругом в разметке); null — флага нет, показываем буквы
     /// </summary>
-    public static ImageSource? Get(string? code)
+    public static ImageSource? Get(string? code, string? remarks = null)
     {
         if (code.IsNullOrEmpty())
         {
-            return null;
+            return Badge(remarks);  // сервер без страны: «Лучший» — молния, «Запасной» — спасательный круг
         }
         if (_cache.TryGetValue(code, out var cached))
         {

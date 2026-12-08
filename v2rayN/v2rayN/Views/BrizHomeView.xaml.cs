@@ -377,8 +377,8 @@ public partial class BrizHomeView : UserControl
                     IndexId = t.IndexId,
                     Name = BrizFlags.StripFlags(t.Remarks),
                     Country = BrizFlags.CountryName(code),
-                    CodeText = code?.ToUpperInvariant() ?? "☁",  // Бриз: сервер без страны — облачко
-                    Flag = BrizFlags.Get(code),
+                    CodeText = code?.ToUpperInvariant() ?? "",  // сервер без страны — свой значок (BrizFlags.Get)
+                    Flag = BrizFlags.Get(code, t.Remarks),
                     Ping = _pings.TryGetValue(t.IndexId, out var p) ? p : "",
                 };
             }).ToList();
