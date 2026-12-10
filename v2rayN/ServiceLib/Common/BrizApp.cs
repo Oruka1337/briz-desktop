@@ -12,7 +12,7 @@ public static class BrizApp
     // сборка Бриза (а не исходный v2rayN): отключает лишнее из v2rayN
     public const bool IsBriz = true;
 
-    public const string AppVersion = "1.0.0";
+    public const string AppVersion = "1.0.1";
     public const string SubName = "Бриз";
     // Бриз: адреса сервиса — только здесь
     public const string Site = "https://brizvpn.ru";
@@ -224,7 +224,7 @@ public static class BrizApp
     /// <summary>
     /// Скачать архив новой версии и отдать его AmazTool: он закроет Бриз, распакует поверх и запустит снова
     /// </summary>
-    public static async Task<bool> DownloadAndUpgrade(UpdateInfo update, Action<int> progress)
+    public static async Task<bool> DownloadAndUpgrade(UpdateInfo update, Action<int> progress, CancellationToken ct = default)
     {
         try
         {
@@ -239,23 +239,34 @@ public static class BrizApp
                 return true;
             }
             var file = Utils.GetTempPath($"Briz-{update.Version}-{Utils.GetGuid(false)}.zip");
-            using (var resp = await _download.GetAsync(update.Url, HttpCompletionOption.ResponseHeadersRead))
+            using (var resp = await _download.GetAsync(update.Url, HttpCompletionOption.ResponseHeadersRead, ct))
             {
                 resp.EnsureSuccessStatusCode();
                 var total = resp.Content.Headers.ContentLength ?? 0;
-                await using var src = await resp.Content.ReadAsStreamAsync();
+                await using var src = await resp.Content.ReadAsStreamAsync(ct);
                 await using var dst = File.Create(file);
                 var buffer = new byte[81920];
                 long done = 0;
-                int read;
-                while ((read = await src.ReadAsync(buffer)) > 0)
+                int read, shown = -1;
+                try
                 {
-                    await dst.WriteAsync(buffer.AsMemory(0, read));
-                    done += read;
-                    if (total > 0)
+                    while ((read = await src.ReadAsync(buffer, ct)) > 0)
                     {
-                        progress((int)(done * 100 / total));
+                        await dst.WriteAsync(buffer.AsMemory(0, read), ct);
+                        done += read;
+                        var percent = total > 0 ? (int)(done * 100 / total) : 0;
+                        if (percent != shown)  // сообщаем только о смене процента, а не о каждом куске
+                        {
+                            shown = percent;
+                            progress(percent);
+                        }
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    await dst.DisposeAsync();
+                    File.Delete(file);  // отменили — недокачанный архив не оставляем
+                    return false;
                 }
             }
 

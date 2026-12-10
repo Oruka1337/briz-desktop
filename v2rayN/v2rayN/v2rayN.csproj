@@ -49,6 +49,7 @@
 		<Resource Include="Resources\briz_badge.png" />
 		<Resource Include="Resources\briz_best.png" />
 		<Resource Include="Resources\briz_backup.png" />
+		<Resource Include="Resources\briz_limited.png" />
 		<Resource Include="Resources\briz_state_off.png" />
 		<Resource Include="Resources\briz_state_connecting.png" />
 		<Resource Include="Resources\briz_state_on.png" />

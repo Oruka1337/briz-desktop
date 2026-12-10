@@ -38,6 +38,10 @@ internal static class BrizFlags
         {
             return "briz_backup";
         }
+        if (s.Contains("\U0001F6E1") || s.Contains("ограничен") || s.Contains("белые спис") || s.Contains("limited") || s.Contains("whitelist"))
+        {
+            return "briz_limited";  // щит в названии («Белые списки», раньше «Если интернет ограничен») — VLESS + XHTTP через CDN
+        }
         return "briz_badge";
     }
 

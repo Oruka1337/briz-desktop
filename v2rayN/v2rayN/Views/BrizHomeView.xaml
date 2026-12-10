@@ -228,37 +228,6 @@
                     Text="Бриз" />
             </DockPanel>
 
-            <!--  новая версия  -->
-            <Border
-                x:Name="bdUpdate"
-                Grid.Row="1"
-                Margin="0,0,0,10"
-                Padding="14,10"
-                Background="{StaticResource BrizCard}"
-                BorderBrush="{StaticResource BrizAccent}"
-                BorderThickness="1.5"
-                CornerRadius="16"
-                Visibility="Collapsed">
-                <DockPanel>
-                    <Button
-                        x:Name="btnUpdate"
-                        Width="112"
-                        Height="38"
-                        Margin="10,0,0,0"
-                        Content="Обновить"
-                        DockPanel.Dock="Right"
-                        Style="{StaticResource Primary}" />
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="txtUpdateTitle" FontWeight="SemiBold" />
-                        <TextBlock
-                            x:Name="txtUpdateNotes"
-                            FontSize="12"
-                            Foreground="{StaticResource BrizMuted}"
-                            TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-
             <!--  выбранный сервер  -->
             <Button
                 x:Name="btnServerCard"
@@ -920,5 +889,121 @@
                     TextWrapping="Wrap" />
             </DockPanel>
         </Border>
+
+        <!--  новая версия: панель снизу «Доступно обновление», при загрузке — полоска с процентами  -->
+        <Grid x:Name="ovUpdate" Visibility="Collapsed">
+            <Border x:Name="bdUpdateDim" Background="#A6000000" />
+            <Border
+                x:Name="sheetUpdate"
+                Padding="20,16,20,20"
+                VerticalAlignment="Bottom"
+                Background="{StaticResource BrizCard}"
+                BorderBrush="{StaticResource BrizRingOff}"
+                BorderThickness="0,1,0,0"
+                CornerRadius="20,20,0,0">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="sheetUpdateShift" Y="0" />
+                </Border.RenderTransform>
+                <StackPanel>
+                    <DockPanel>
+                        <Button
+                            x:Name="btnUpdateClose"
+                            Width="32"
+                            Height="32"
+                            DockPanel.Dock="Right"
+                            Style="{StaticResource Flat}"
+                            ToolTip="Закрыть">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="14"
+                                Foreground="White"
+                                Text="&#xE711;" />
+                        </Button>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="18"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Text="Обновление" />
+                    </DockPanel>
+                    <StackPanel x:Name="spUpdateOffer" Margin="0,14,0,0">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Foreground="{StaticResource BrizMuted}"
+                            Text="Доступно обновление" />
+                        <TextBlock
+                            x:Name="txtUpdateVersion"
+                            Margin="0,4,0,0"
+                            HorizontalAlignment="Center"
+                            FontSize="34"
+                            FontWeight="Bold"
+                            Foreground="White" />
+                        <TextBlock
+                            x:Name="txtUpdateFromTo"
+                            HorizontalAlignment="Center"
+                            FontSize="13"
+                            Foreground="{StaticResource BrizDim}" />
+                        <TextBlock
+                            x:Name="txtUpdateNotes"
+                            Margin="0,14,0,0"
+                            FontSize="13"
+                            Foreground="{StaticResource BrizMuted}"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
+                        <Button
+                            x:Name="btnUpdate"
+                            Margin="0,18,0,0"
+                            Content="Обновить"
+                            Style="{StaticResource Primary}" />
+                        <Button
+                            x:Name="btnUpdateLater"
+                            Margin="0,8,0,0"
+                            Content="Позже"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Style="{StaticResource Link}" />
+                    </StackPanel>
+                    <StackPanel
+                        x:Name="spUpdateProgress"
+                        Margin="0,18,0,0"
+                        Visibility="Collapsed">
+                        <DockPanel>
+                            <TextBlock
+                                x:Name="txtUpdatePercent"
+                                DockPanel.Dock="Right"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="0%" />
+                            <TextBlock
+                                x:Name="txtUpdateStage"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="Загрузка…" />
+                        </DockPanel>
+                        <Border
+                            Height="6"
+                            Margin="0,10,0,0"
+                            Background="{StaticResource BrizRingOff}"
+                            CornerRadius="3">
+                            <Border
+                                x:Name="bdUpdateBar"
+                                Width="0"
+                                HorizontalAlignment="Left"
+                                Background="{StaticResource BrizFill}"
+                                CornerRadius="3" />
+                        </Border>
+                        <Button
+                            x:Name="btnUpdateCancel"
+                            Margin="0,14,0,0"
+                            Content="Отмена"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Style="{StaticResource Link}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>

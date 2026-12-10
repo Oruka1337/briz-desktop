@@ -102,6 +102,10 @@ public partial class BrizHomeView : UserControl
         btnSubRefresh.Click += async (_, _) => await UpdateSubscription();
         btnFire.Click += (_, _) => ToggleConnect();
         btnUpdate.Click += async (_, _) => await ApplyUpdate();
+        btnUpdateLater.Click += (_, _) => HideUpdate();
+        btnUpdateClose.Click += (_, _) => HideUpdate();
+        btnUpdateCancel.Click += (_, _) => _updateCts?.Cancel();
+        bdUpdateDim.MouseLeftButtonDown += (_, _) => HideUpdate();
         btnModeProxy.Click += (_, _) => SetMode(false);
         btnModeTun.Click += (_, _) => SetMode(true);
         chkAutoRun.Click += async (_, _) => await SetAutoRun(chkAutoRun.IsChecked == true);
@@ -959,29 +963,76 @@ public partial class BrizHomeView : UserControl
 
     #region Update
 
+    private CancellationTokenSource? _updateCts;
+
+    // Бриз: панель снизу, как в привычных VPN-приложениях: «Доступно обновление 1.0.0 → 1.0.1», «Обновить» / «Позже»
     private void ShowUpdate(BrizApp.UpdateInfo? update)
     {
         _update = update;
-        bdUpdate.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
-        if (update != null)
+        if (update == null)
         {
-            txtUpdateTitle.Text = $"Доступна версия {update.Version}";
-            txtUpdateNotes.Text = update.Notes;
+            return;
+        }
+        txtUpdateVersion.Text = update.Version;
+        txtUpdateFromTo.Text = $"{BrizApp.AppVersion}  →  {update.Version}";
+        txtUpdateNotes.Text = string.IsNullOrWhiteSpace(update.Notes)
+            ? "Рекомендуем обновиться до последней версии: в ней исправления и улучшения."
+            : update.Notes;
+        SetUpdateDownloading(false);
+        ovUpdate.Visibility = Visibility.Visible;
+        bdUpdateDim.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
+        sheetUpdateShift.BeginAnimation(TranslateTransform.YProperty,
+            new DoubleAnimation(360, 0, TimeSpan.FromMilliseconds(280)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    private void HideUpdate()
+    {
+        if (_updateCts != null)
+        {
+            return;  // идёт загрузка — закрыть можно только «Отменой»
+        }
+        ovUpdate.Visibility = Visibility.Collapsed;
+    }
+
+    private void SetUpdateDownloading(bool on)
+    {
+        spUpdateOffer.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+        spUpdateProgress.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        btnUpdateClose.Visibility = on ? Visibility.Hidden : Visibility.Visible;
+    }
+
+    private void SetUpdateProgress(int percent)
+    {
+        txtUpdatePercent.Text = $"{percent}%";
+        var track = (bdUpdateBar.Parent as FrameworkElement)?.ActualWidth ?? 0;
+        bdUpdateBar.Width = track * Math.Clamp(percent, 0, 100) / 100.0;
+        if (percent >= 100)
+        {
+            txtUpdateStage.Text = "Установка…";
         }
     }
 
     private async Task ApplyUpdate()
     {
-        if (_update == null)
+        if (_update == null || _updateCts != null)
         {
             return;
         }
-        btnUpdate.IsEnabled = false;
-        var ok = await BrizApp.DownloadAndUpgrade(_update, p => Dispatcher.InvokeAsync(() => btnUpdate.Content = $"{p}%"));
-        if (!ok)
+        _updateCts = new CancellationTokenSource();
+        txtUpdateStage.Text = "Загрузка…";
+        SetUpdateDownloading(true);
+        SetUpdateProgress(0);
+        var ok = await BrizApp.DownloadAndUpgrade(_update, p => Dispatcher.InvokeAsync(() => SetUpdateProgress(p)), _updateCts.Token);
+        var cancelled = _updateCts.IsCancellationRequested;
+        _updateCts.Dispose();
+        _updateCts = null;
+        if (ok)
         {
-            btnUpdate.Content = "Обновить";
-            btnUpdate.IsEnabled = true;
+            return;  // AmazTool закрывает Бриз, ставит новую версию и запускает её
+        }
+        SetUpdateDownloading(false);
+        if (!cancelled)
+        {
             NoticeManager.Instance.Enqueue("Не удалось обновить — скачайте новую версию на сайте Бриза");
             ProcUtils.ProcessStart(BrizApp.DownloadPage);
         }
